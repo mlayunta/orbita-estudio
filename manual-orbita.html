@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="README y manual de usuario de Órbita, Berlin School Live Studio.">
+  <title>Órbita — Manual de usuario</title>
+  <style>
+    :root{
+      --ink:#17221a;--muted:#5d6b60;--paper:#f4f7f1;--white:#fff;
+      --green:#1d704e;--mint:#35a77a;--pale:#e3f1e7;--gold:#b07836;
+      --border:#dce5dc;--dark:#142019;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:#e9efe8;color:var(--ink);font:16px/1.68 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .page{max-width:1100px;margin:34px auto;background:var(--paper);box-shadow:0 18px 70px #12201819}
+    .hero{
+      padding:clamp(35px,7vw,76px);color:#eff7ee;
+      background:radial-gradient(ellipse at 82% 8%,#70c89838,transparent 34rem),linear-gradient(135deg,#142019,#203b2b 72%,#254b36)
+    }
+    .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:13px}
+    .brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#b9efaa,#63d5b0);color:#122019;font-size:25px}
+    .brand-name{font-size:14px;font-weight:800;letter-spacing:.2em}
+    .brand-sub{color:#c0d5c5;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+    .edition{padding:7px 11px;border:1px solid #ffffff45;border-radius:22px;color:#d8ebdc;font-size:10px;letter-spacing:.08em}
+    .hero h1{max-width:800px;margin:42px 0 12px;font-size:clamp(38px,7vw,70px);line-height:.98;letter-spacing:-.065em}
+    .hero-lead{max-width:700px;margin:0;color:#d1e2d4;font-size:clamp(16px,2vw,20px)}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:30px;color:#bdd4c3;font-size:12px}
+    .hero-meta strong{color:#fff}
+    .layout{display:grid;grid-template-columns:245px minmax(0,1fr);align-items:start;gap:36px;padding:40px clamp(20px,5vw,64px) 70px}
+    .toc{position:sticky;top:18px;padding:18px;border:1px solid var(--border);border-radius:15px;background:#fff}
+    .toc-title{margin:0 0 10px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .toc ol{margin:0;padding-left:19px}
+    .toc li{padding:3px 0;color:var(--muted);font-size:12px}
+    .toc a{color:#405347}
+    main{min-width:0}
+    section{scroll-margin-top:22px}
+    .chapter{padding:0 0 34px;margin-bottom:32px;border-bottom:1px solid var(--border)}
+    .chapter:last-child{border-bottom:0}
+    .chapter-kicker{color:var(--green);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    h2{margin:5px 0 13px;font-size:clamp(25px,3vw,35px);line-height:1.13;letter-spacing:-.035em}
+    h3{margin:23px 0 8px;font-size:18px;line-height:1.25}
+    h4{margin:0 0 6px;font-size:14px}
+    p{margin:9px 0;color:#38473c}
+    ul,ol{padding-left:22px;color:#38473c}
+    li{padding:3px 0}
+    .lead{font-size:17px;color:#39493d}
+    .callout{margin:17px 0;padding:14px 17px;border-left:4px solid var(--mint);border-radius:0 10px 10px 0;background:var(--pale);color:#2e4535}
+    .callout strong{color:#174e35}
+    .warning{border-left-color:var(--gold);background:#f8f0e2;color:#57442a}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+    .card{padding:16px;border:1px solid var(--border);border-radius:13px;background:#fff}
+    .card p{margin:5px 0 0;font-size:14px}
+    .number{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:6px;border-radius:8px;background:var(--pale);color:var(--green);font-size:11px;font-weight:800}
+    .pill{display:inline-block;padding:3px 8px;margin:2px;border-radius:20px;background:var(--pale);color:#286342;font-size:11px;font-weight:700}
+    .diagram{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff}
+    .diagram-title{margin:0 0 12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .flow{display:flex;align-items:stretch;gap:7px}
+    .flow-box{flex:1;min-width:0;padding:12px 9px;text-align:center;border:1px solid #d7e5d8;border-radius:10px;background:#f2f8f1}
+    .flow-box strong{display:block;color:#205b3c;font-size:12px}
+    .flow-box span{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+    .arrow{align-self:center;color:#78a584;font-weight:800}
+    .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+    .table-wrap{overflow-x:auto;margin:15px 0}
+    table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+    th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+    th{background:#eaf3e9;color:#285638;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+    td:first-child{font-weight:700;white-space:nowrap}
+    .steps-list{counter-reset:step;list-style:none;padding:0}
+    .steps-list li{position:relative;min-height:39px;padding:4px 0 10px 43px}
+    .steps-list li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#e2f0e3;color:var(--green);font-size:12px;font-weight:800}
+    kbd{display:inline-block;padding:2px 6px;border:1px solid #cbd6ca;border-bottom-width:2px;border-radius:5px;background:#fff;color:#28372c;font:11px ui-monospace,monospace}
+    code{padding:2px 5px;border-radius:5px;background:#e8eee7;color:#254832;font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+    .mini-note{color:var(--muted);font-size:12px}
+    .footer{padding:24px clamp(20px,5vw,64px);border-top:1px solid var(--border);background:#edf3eb;color:#607064;font-size:11px}
+    .footer strong{color:#2b4633}
+    @media(max-width:800px){
+      .page{margin:0;box-shadow:none}.layout{grid-template-columns:1fr;gap:24px}
+      .toc{position:static}.toc ol{columns:2}
+    }
+    @media(max-width:560px){
+      body{font-size:15px}.hero-top{align-items:flex-start}.edition{max-width:110px;text-align:center}
+      .hero h1{margin-top:33px}.layout{padding-top:25px}
+      .cards,.two-col{grid-template-columns:1fr}.toc ol{columns:1}
+      .flow{flex-direction:column}.arrow{transform:rotate(90deg)}
+      td:first-child{white-space:normal}
+    }
+    @media print{
+      @page{size:A4;margin:15mm}
+      body{background:#fff;font-size:11pt}
+      .page{max-width:none;margin:0;box-shadow:none;background:#fff}
+      .hero{padding:22mm 15mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .hero h1{font-size:42pt}
+      .layout{display:block;padding:14mm 0}
+      .toc{position:static;margin-bottom:13mm;break-inside:avoid}
+      .toc ol{columns:2}
+      .chapter{break-inside:auto}
+      .card,.callout,.diagram,table{break-inside:avoid}
+      a{color:inherit;text-decoration:none}
+      .footer{padding:10mm 0;background:#fff}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-mark">◉</div>
+          <div><div class="brand-name">ÓRBITA</div><div class="brand-sub">Berlin School Live Studio</div></div>
+        </div>
+        <span class="edition">README · MANUAL DE USUARIO</span>
+      </div>
+      <h1>Un instrumento.<br>Un viaje en movimiento.</h1>
+      <p class="hero-lead">Guía de uso de Órbita: sintetizador, filtro Ladder, secuenciador polirrítmico, teclado táctil, MIDI y grabación.</p>
+      <div class="hero-meta">
+        <span><strong>Autoría:</strong> Miguel Ángel Layunta López</span>
+        <span><strong>Idioma:</strong> Español</span>
+        <span><strong>Formato:</strong> Aplicación web adaptable</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="toc" aria-label="Índice del manual">
+        <p class="toc-title">En esta guía</p>
+        <ol>
+          <li><a href="#bienvenida">Qué es Órbita</a></li>
+          <li><a href="#requisitos">Requisitos y acceso</a></li>
+          <li><a href="#inicio">Primeros pasos</a></li>
+          <li><a href="#sintetizador">Sintetizador Pulse</a></li>
+          <li><a href="#ladder">Filtro Ladder</a></li>
+          <li><a href="#rack">Pads y Space</a></li>
+          <li><a href="#secuenciador">Secuenciador</a></li>
+          <li><a href="#polirritmia">Polirritmia y escalas</a></li>
+          <li><a href="#teclado">Teclado táctil</a></li>
+          <li><a href="#midi">Teclado MIDI externo</a></li>
+          <li><a href="#efectos">Auto-evolución y efectos</a></li>
+          <li><a href="#grabar">Grabación WAV</a></li>
+          <li><a href="#presets">Presets</a></li>
+          <li><a href="#atajos">Atajos y directo</a></li>
+          <li><a href="#pwa">Instalación PWA</a></li>
+          <li><a href="#problemas">Solución de problemas</a></li>
+          <li><a href="#glosario">Glosario</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <section class="chapter" id="bienvenida">
+          <div class="chapter-kicker">01 · Bienvenida</div>
+          <h2>¿Qué es Órbita?</h2>
+          <p class="lead">Órbita es un instrumento musical generativo para crear piezas largas y evolutivas inspiradas en la Berlin School y la música electrónica espacial.</p>
+          <p>La aplicación reúne un sintetizador de bajo, un secuenciador de tres pistas, pads de acordes, texturas ambientales y efectos. Se controla con ratón, pantalla táctil o, si el navegador lo permite, un teclado MIDI externo.</p>
+          <div class="diagram">
+            <p class="diagram-title">Las tres zonas principales</p>
+            <div class="flow">
+              <div class="flow-box"><strong>1 · Pulse</strong><span>Sintetizador y filtro</span></div>
+              <div class="arrow">→</div>
+              <div class="flow-box"><strong>2 · Secuenciador</strong><span>Tres ciclos independientes</span></div>
+              <div class="arrow">→</div>
+              <div class="flow-box"><strong>3 · Teclado</strong><span>Táctil o MIDI externo</span></div>
+            </div>
+          </div>
+          <div class="callout"><strong>Importante:</strong> el sintetizador está identificado en la interfaz como <strong>“01 · SINTETIZADOR — PULSE”</strong>. No es un dispositivo físico: es un instrumento de software que genera audio en el navegador.</div>
+        </section>
+
+        <section class="chapter" id="requisitos">
+          <div class="chapter-kicker">02 · Requisitos</div>
+          <h2>Antes de empezar</h2>
+          <ul>
+            <li>Usa una versión actualizada de un navegador con Web Audio API, por ejemplo Chrome, Edge o Firefox. La disponibilidad de algunas funciones varía según el navegador y el dispositivo.</li>
+            <li>Para cargar módulos <strong>AudioWorklet</strong>, solicitar permisos MIDI y usar las funciones de PWA, abre la aplicación desde un sitio seguro <strong>HTTPS</strong> o desde <code>localhost</code>.</li>
+            <li>No abras el archivo con una dirección <code>file://</code> si quieres usar el filtro Ladder por AudioWorklet o instalar la aplicación como PWA.</li>
+            <li>La primera vez, toca <strong>Iniciar</strong> o una nota del teclado. Los navegadores bloquean la reproducción automática de audio hasta que la persona interactúa.</li>
+            <li>Se recomienda usar auriculares o altavoces a volumen moderado. Algunos controles, en particular resonancia y saturación, pueden aumentar la energía del sonido.</li>
+          </ul>
+          <div class="callout warning"><strong>Compatibilidad MIDI:</strong> disponer de Web Audio no garantiza que el navegador admita MIDI. Si no aparece el dispositivo, consulta la sección <a href="#midi">Teclado MIDI externo</a>.</div>
+        </section>
+
+        <section class="chapter" id="inicio">
+          <div class="chapter-kicker">03 · Guía rápida</div>
+          <h2>Primeros pasos: sonido en un minuto</h2>
+          <ol class="steps-list">
+            <li>Abre la aplicación y pulsa <strong>Iniciar</strong>. El motor de audio se activa después de esa interacción.</li>
+            <li>En <strong>Pulse — Oscilador y filtro</strong>, prueba Cutoff y Resonancia. El filtro Ladder está seleccionado por defecto cuando el navegador lo admite.</li>
+            <li>En el secuenciador, activa o desactiva los LEDs y cambia la nota con los deslizadores horizontales.</li>
+            <li>Elige una escala y una tónica en la barra de transporte. Las notas de los pasos quedan cuantizadas a esa escala.</li>
+            <li>Prueba distintas longitudes para las pistas; por ejemplo, bajo en 7, eco en 8 y percusión en 5 pasos.</li>
+            <li>Toca un acorde en Solina o una nota en el teclado táctil, debajo del secuenciador.</li>
+            <li>Cuando tengas una idea que quieras conservar, pulsa <strong>Guardar preset</strong> o <strong>Grabar WAV</strong>.</li>
+          </ol>
+          <p class="mini-note">Puedes empezar sin controlador externo: el teclado táctil está integrado en la página.</p>
+        </section>
+
+        <section class="chapter" id="sintetizador">
+          <div class="chapter-kicker">04 · Instrumento principal</div>
+          <h2>El sintetizador Pulse</h2>
+          <p>El bloque <strong>“01 · SINTETIZADOR — PULSE”</strong> es el corazón sonoro principal. Su oscilador genera una onda de diente de sierra y el filtro modifica el timbre. El sonido Pulse se oye en la secuencia grave y también se usa para las notas tocadas con el teclado táctil o MIDI.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Control</th><th>Qué hace</th><th>Cómo probarlo</th></tr></thead>
+              <tbody>
+                <tr><td>Cutoff</td><td>Define la frecuencia a partir de la cual el filtro atenúa el sonido. Un valor bajo suele oscurecerlo; uno alto deja pasar más brillo.</td><td>Empieza cerca del centro y muévelo lentamente mientras suena la secuencia.</td></tr>
+                <tr><td>Resonancia</td><td>Realza la zona próxima a la frecuencia de corte. Aporta énfasis y un carácter más resonante.</td><td>Sube poco a poco. Ajustes altos pueden resultar muy marcados.</td></tr>
+                <tr><td>Saturación suave</td><td>Añade saturación no lineal al modo Ladder y puede generar armónicos y densidad.</td><td>Compara primero a 0 % y luego aumenta gradualmente.</td></tr>
+                <tr><td>Tipo de filtro</td><td>Permite comparar Ladder de cuatro polos con el paso bajo estándar del navegador.</td><td>Alterna entre ambos con la misma nota y el mismo cutoff.</td></tr>
+                <tr><td>Intensidad de envolvente</td><td>Determina cuánto sube el cutoff al dispararse una nota cuando la envolvente está activada.</td><td>Un valor bajo da movimiento sutil; uno alto produce una apertura más evidente.</td></tr>
+                <tr><td>Ataque del filtro</td><td>Tiempo que tarda la envolvente en alcanzar su punto más abierto.</td><td>Un ataque corto es inmediato; uno largo hace que el brillo aparezca despacio.</td></tr>
+                <tr><td>Caída del filtro</td><td>Tiempo de regreso desde el máximo hacia el cutoff base.</td><td>Alarga la caída para que cada nota deje una estela tonal más larga.</td></tr>
+                <tr><td>Seguimiento del teclado</td><td>Hace que las notas agudas puedan abrir más el filtro que las graves.</td><td>Sube el porcentaje y compara una nota grave con otra aguda.</td></tr>
+                <tr><td>Envolvente activada</td><td>Activa o desactiva el movimiento automático del cutoff provocado por cada nota.</td><td>Apágala para oír el efecto del cutoff estático.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="chapter" id="ladder">
+          <div class="chapter-kicker">05 · Diseño sonoro</div>
+          <h2>Filtro Ladder de cuatro polos</h2>
+          <p>Órbita implementa un procesador DSP de cuatro etapas en un <strong>AudioWorklet</strong> cuando el navegador y el origen seguro lo permiten. El procesamiento aplica filtrado en cascada, resonancia con realimentación y una saturación suave controlable.</p>
+          <h3>Cómo usar el Ladder</h3>
+          <ol>
+            <li>En <strong>Tipo de filtro</strong>, selecciona <strong>Ladder · cuatro polos</strong>.</li>
+            <li>Deja el cutoff en una zona intermedia y reproduce una secuencia o una nota.</li>
+            <li>Aumenta la resonancia en pasos pequeños.</li>
+            <li>Añade saturación suavemente hasta encontrar el grosor deseado.</li>
+            <li>Activa la envolvente y modifica intensidad, ataque y caída.</li>
+            <li>Sube el seguimiento del teclado si quieres que las notas altas tengan más brillo.</li>
+            <li>Selecciona <strong>Paso bajo estándar</strong> para comparar sin cambiar las notas.</li>
+          </ol>
+          <div class="callout"><strong>Respaldo:</strong> si AudioWorklet no está disponible, Órbita selecciona el filtro estándar del navegador y desactiva el selector de modelo. En ese caso, el sonido sigue funcionando, pero no se está utilizando el Ladder DSP.</div>
+          <div class="callout warning"><strong>Descripción honesta:</strong> es un filtro de software inspirado en filtros de escalera clásicos. No es una emulación exacta de un modelo concreto ni un producto oficial de Moog.</div>
+        </section>
+
+        <section class="chapter" id="rack">
+          <div class="chapter-kicker">06 · Capas musicales</div>
+          <h2>Solina y Space</h2>
+          <div class="cards">
+            <article class="card">
+              <h4><span class="number">02</span>Solina · Pads</h4>
+              <p>Los botones <strong>Am, F, C y G</strong> disparan acordes sostenidos. Las perillas controlan el tiempo de aparición y el nivel del pad. Es útil cambiar de acorde mientras el secuenciador continúa.</p>
+              <p class="mini-note">Accesos de teclado: A, S, D y F seleccionan los cuatro acordes.</p>
+            </article>
+            <article class="card">
+              <h4><span class="number">03</span>Space · Ambiente</h4>
+              <p><strong>Viento</strong> ajusta una textura de ruido filtrado. <strong>Delay</strong> controla el nivel del eco estéreo y <strong>Reverb</strong> la cantidad de reverberación.</p>
+              <p class="mini-note">El delay se sincroniza con el tempo en subdivisión de tresillo de corchea.</p>
+            </article>
+          </div>
+          <p>Los botones <strong>Silenciar</strong> de las tarjetas apagan o reactivan la capa correspondiente. El mute es independiente del ajuste de nivel del instrumento.</p>
+        </section>
+
+        <section class="chapter" id="secuenciador">
+          <div class="chapter-kicker">07 · Interpretación</div>
+          <h2>El secuenciador, paso a paso</h2>
+          <p>El secuenciador contiene tres pistas. Cada pista tiene su propio patrón, longitud y dirección. Los pasos visibles se distribuyen en varias columnas para que los controles sigan siendo manejables: en la versión actual, ocho por fila en pantallas grandes y cuatro por fila en pantallas pequeñas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Elemento</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>LED del paso</td><td>Pulsa para activar o desactivar ese paso. El paso que suena se resalta en ámbar.</td></tr>
+                <tr><td>Deslizador horizontal</td><td>En las pistas melódicas, cambia el grado de escala de la nota. Los cambios se cuantizan a la escala elegida.</td></tr>
+                <tr><td>Longitud</td><td>Elige cuántos pasos tiene el ciclo de esa pista: desde 3 hasta 16, según las opciones disponibles.</td></tr>
+                <tr><td>Dirección</td><td>Adelante, Atrás, Péndulo o Aleatoria. La dirección se configura por pista.</td></tr>
+                <tr><td>Crear patrón</td><td>Genera una combinación aleatoria de pasos y grados de nota. Úsalo para descubrir ideas y luego edita el resultado.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Las tres pistas</h3>
+          <ul>
+            <li><strong>BAJO — Pulse:</strong> línea grave procesada por el sintetizador y el filtro.</li>
+            <li><strong>ECHO — Secuencia aguda:</strong> una segunda línea melódica para crear respuestas y movimiento.</li>
+            <li><strong>PULSE — Percusión:</strong> golpes electrónicos rítmicos; sus pasos no tienen deslizador de altura.</li>
+          </ul>
+          <div class="callout"><strong>Consejo táctil:</strong> activa primero el paso con su LED y luego mueve el deslizador horizontal de nota. Si la pantalla es estrecha, los pasos se reorganizan en filas; no están pensados como una única tira diminuta.</div>
+        </section>
+
+        <section class="chapter" id="polirritmia">
+          <div class="chapter-kicker">08 · Ritmo y armonía</div>
+          <h2>Crear polirritmias sin teoría musical</h2>
+          <p>Las pistas comparten el pulso y avanzan en el tiempo, pero cada una vuelve al principio al completar su propia longitud. Cuando las longitudes son distintas, los patrones cambian de alineación y producen ciclos superpuestos.</p>
+          <div class="diagram">
+            <p class="diagram-title">Ejemplo para experimentar</p>
+            <div class="flow">
+              <div class="flow-box"><strong>Bajo · 7 pasos</strong><span>ciclo corto</span></div>
+              <div class="arrow">+</div>
+              <div class="flow-box"><strong>Eco · 8 pasos</strong><span>ciclo diferente</span></div>
+              <div class="arrow">+</div>
+              <div class="flow-box"><strong>Percusión · 5 pasos</strong><span>otra fase</span></div>
+            </div>
+          </div>
+          <p><strong>Tempo</strong> determina la velocidad. <strong>Swing</strong> retrasa parte de los pasos alternos para dar una sensación menos rígida. Empieza con poco swing y súbelo mientras escuchas.</p>
+          <h3>Escala y tónica</h3>
+          <ul>
+            <li><strong>Escala:</strong> Menor natural, Dórica, Frigia o Pentatónica menor.</li>
+            <li><strong>Tónica:</strong> selecciona la nota raíz de la tonalidad.</li>
+            <li><strong>Cuantización:</strong> los deslizadores melódicos recorren grados de la escala; por eso moverlos no produce cualquier nota cromática.</li>
+          </ul>
+        </section>
+
+        <section class="chapter" id="teclado">
+          <div class="chapter-kicker">09 · Tocar notas</div>
+          <h2>Teclado táctil integrado</h2>
+          <p>El teclado en pantalla funciona al tocar una tecla con el dedo. <strong>No hace falta conectar un teclado externo.</strong> En ordenador, las teclas también se pueden pulsar con el ratón.</p>
+          <ul>
+            <li>Las teclas blancas y negras producen notas con el sintetizador integrado.</li>
+            <li>Mantén pulsada una tecla para sostener la nota; al soltarla comienza su liberación.</li>
+            <li>En pantallas estrechas, desplázate horizontalmente por el teclado para llegar a todas las notas.</li>
+            <li>El teclado responde a la nota y a la velocidad recibida del MIDI; el teclado táctil utiliza una velocidad fija.</li>
+            <li>La frecuencia de cutoff aplicada a las notas se modifica mediante el seguimiento del teclado.</li>
+          </ul>
+          <div class="callout">Si al tocar no escuchas nada, pulsa antes una vez dentro de la aplicación para habilitar el audio en el navegador y comprueba que el volumen del dispositivo esté activo.</div>
+        </section>
+
+        <section class="chapter" id="midi">
+          <div class="chapter-kicker">10 · Controlador externo</div>
+          <h2>Conectar un teclado MIDI</h2>
+          <ol class="steps-list">
+            <li>Conecta el teclado MIDI por USB o por el método compatible con tu dispositivo.</li>
+            <li>Abre Órbita desde una dirección HTTPS y pulsa <strong>Conectar / actualizar MIDI</strong>.</li>
+            <li>Acepta el permiso que solicite el navegador.</li>
+            <li>Selecciona la entrada del teclado en el menú. Si no aparece, vuelve a pulsar el botón de actualización.</li>
+            <li>Toca una nota para comprobar la conexión. El nombre del dispositivo debe aparecer junto al selector.</li>
+          </ol>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mensaje MIDI</th><th>Función en Órbita</th></tr></thead>
+              <tbody>
+                <tr><td>Note On</td><td>Dispara una nota con el sintetizador.</td></tr>
+                <tr><td>Note Off</td><td>Libera la nota que estaba sonando.</td></tr>
+                <tr><td>CC 74</td><td>Controla el cutoff del filtro Pulse.</td></tr>
+                <tr><td>CC 1</td><td>Controla el nivel de la textura de viento.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Un teclado MIDI normal funciona sin asignación adicional para tocar notas. Para controlar los parámetros, el teclado o controlador debe enviar los números de controlador indicados.</p>
+          <div class="callout warning"><strong>Compatibilidad:</strong> Web MIDI no está disponible en todos los navegadores o dispositivos. Si la aplicación indica que no está disponible, usa el teclado táctil integrado o prueba un navegador compatible actualizado en HTTPS.</div>
+        </section>
+
+        <section class="chapter" id="efectos">
+          <div class="chapter-kicker">11 · Evolución sonora</div>
+          <h2>Auto-evolución, delay y reverb</h2>
+          <h3>Auto-evolución</h3>
+          <p>El botón <strong>Auto-evolución</strong> mueve lentamente el cutoff del filtro y la frecuencia de la textura ambiental. Sirve para que el sonido cambie sin tener que mover continuamente los controles.</p>
+          <p>Al desactivar la auto-evolución, la implementación actual devuelve el cutoff a su valor inicial de aproximadamente <strong>1.450 Hz</strong>. Si tenías otro ajuste, vuelve a establecerlo con el control Cutoff.</p>
+          <h3>Delay y reverb</h3>
+          <p>El delay está sincronizado con el tempo y tiene señal estéreo. La reverb añade una cola espacial. Ajusta los niveles con moderación: demasiada realimentación o efecto puede emborronar el patrón.</p>
+          <p>La salida incluye un visualizador de onda y un medidor de nivel para observar la actividad de audio.</p>
+        </section>
+
+        <section class="chapter" id="grabar">
+          <div class="chapter-kicker">12 · Captura</div>
+          <h2>Grabar y exportar una sesión</h2>
+          <ol class="steps-list">
+            <li>Pulsa <strong>Grabar WAV</strong>. La aplicación empieza a capturar la salida de audio.</li>
+            <li>Interpreta la sesión: reproduce patrones, cambia filtros, toca acordes o usa el teclado.</li>
+            <li>Pulsa <strong>Finalizar WAV</strong> cuando hayas terminado.</li>
+            <li>El navegador descargará un archivo WAV estéreo con la fecha en el nombre.</li>
+          </ol>
+          <div class="callout warning"><strong>Memoria:</strong> la grabación WAV sin comprimir ocupa espacio y la captura se mantiene temporalmente en la memoria del navegador. Para sesiones largas, trabaja en tramos más cortos y guarda cada archivo.</div>
+          <p>El diálogo de descarga o la carpeta de destino dependen de la configuración del navegador. La grabación recoge la salida del instrumento de Órbita; no es una grabación del micrófono ni de una entrada de audio externa.</p>
+        </section>
+
+        <section class="chapter" id="presets">
+          <div class="chapter-kicker">13 · Guardar el trabajo</div>
+          <h2>Presets locales</h2>
+          <p><strong>Guardar preset</strong> almacena una configuración en el almacenamiento local de ese navegador. Incluye parámetros principales del sintetizador, tempo, escala, tónica y datos de las pistas.</p>
+          <p><strong>Cargar preset</strong> recupera el último preset guardado por Órbita en ese navegador y dispositivo.</p>
+          <ul>
+            <li>El preset no se sincroniza automáticamente entre ordenador, tablet o navegadores distintos.</li>
+            <li>Los datos se pueden borrar si se limpia el almacenamiento del sitio o se usa navegación privada.</li>
+            <li>La versión actual guarda un preset local a la vez; guardar uno nuevo reemplaza el anterior.</li>
+            <li>La grabación WAV es independiente del preset: guarda el audio como archivo descargable.</li>
+          </ul>
+        </section>
+
+        <section class="chapter" id="atajos">
+          <div class="chapter-kicker">14 · Interpretación en directo</div>
+          <h2>Atajos y sugerencias</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tecla</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>Espacio</kbd></td><td>Iniciar o pausar la reproducción.</td></tr>
+                <tr><td><kbd>A</kbd> · <kbd>S</kbd> · <kbd>D</kbd> · <kbd>F</kbd></td><td>Disparar los acordes Am, F, C y G.</td></tr>
+                <tr><td><kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd></td><td>Alternar mute de bajo, pads y espacio.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Ideas para una sesión</h3>
+          <ul>
+            <li>Empieza con una sola pista y un cutoff bajo.</li>
+            <li>Añade el eco con otra longitud para que el patrón evolucione.</li>
+            <li>Introduce percusión con nivel discreto; no es necesario activarla en cada paso.</li>
+            <li>Usa la auto-evolución durante una sección y vuelve a los controles manuales para crear contrastes.</li>
+            <li>Graba una toma antes de cambiar demasiado el patrón.</li>
+          </ul>
+        </section>
+
+        <section class="chapter" id="pwa">
+          <div class="chapter-kicker">15 · Aplicación instalable</div>
+          <h2>Uso como PWA</h2>
+          <p>La interfaz contiene referencias al manifiesto y al service worker. Para que la aplicación sea instalable y pueda cargar recursos sin conexión, esos archivos deben estar en el mismo alojamiento y correctamente configurados.</p>
+          <ul>
+            <li>Publica la aplicación por HTTPS; <code>localhost</code> sirve para pruebas locales.</li>
+            <li>Comprueba que <code>manifest.json</code> y <code>sw.js</code> existen junto a <code>index.html</code>.</li>
+            <li>Abre la página y usa la opción <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong> del menú del navegador, si aparece.</li>
+            <li>Tras actualizar el código, aumenta el nombre o versión de caché del service worker para evitar que se sirva una copia anterior.</li>
+          </ul>
+          <div class="callout warning"><strong>Nota sobre esta entrega:</strong> este manual describe la aplicación; no sustituye los archivos de despliegue. Si falta el manifiesto o el service worker, la aplicación puede seguir funcionando como página web, pero no tendrá todas las funciones de instalación/offline.</div>
+        </section>
+
+        <section class="chapter" id="problemas">
+          <div class="chapter-kicker">16 · Ayuda</div>
+          <h2>Solución de problemas</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Problema</th><th>Qué probar</th></tr></thead>
+              <tbody>
+                <tr><td>No se oye nada</td><td>Pulsa Iniciar o una tecla, revisa el volumen del dispositivo y asegúrate de no haber silenciado las pistas.</td></tr>
+                <tr><td>El Ladder no aparece activo</td><td>Abre la página por HTTPS o localhost y prueba un navegador actualizado con AudioWorklet. Si no está disponible, se usa el filtro estándar.</td></tr>
+                <tr><td>El filtro suena demasiado chillón</td><td>Baja la resonancia o el cutoff y reduce la saturación.</td></tr>
+                <tr><td>La nota se corta al tocar</td><td>Mantén la tecla pulsada. En MIDI, confirma que el controlador envía Note Off al soltar.</td></tr>
+                <tr><td>No aparece el teclado MIDI</td><td>Conecta el dispositivo antes de actualizar, concede permiso, comprueba el cable/adaptador y usa un navegador compatible en HTTPS.</td></tr>
+                <tr><td>El secuenciador parece incompleto</td><td>Revisa la longitud de cada pista: pasos por encima de la longitud elegida quedan ocultos. Aumenta la longitud para mostrarlos.</td></tr>
+                <tr><td>El preset no aparece en otro dispositivo</td><td>Es normal: los presets se guardan localmente en el navegador donde se crearon.</td></tr>
+                <tr><td>La PWA sigue mostrando una versión anterior</td><td>Actualiza el nombre de caché del service worker, recarga y, si es necesario, borra los datos del sitio.</td></tr>
+                <tr><td>La tablet se ralentiza durante una grabación larga</td><td>Detén y exporta la sesión en tramos más cortos; WAV sin comprimir puede usar bastante memoria.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="chapter" id="glosario">
+          <div class="chapter-kicker">17 · Referencia</div>
+          <h2>Glosario breve</h2>
+          <div class="cards">
+            <article class="card"><h4>Cutoff</h4><p>Frecuencia de corte del filtro. Afecta al brillo del sonido.</p></article>
+            <article class="card"><h4>Resonancia</h4><p>Realce alrededor de la frecuencia de corte.</p></article>
+            <article class="card"><h4>Ladder</h4><p>Filtro en cascada inspirado en diseños clásicos de escalera.</p></article>
+            <article class="card"><h4>Envolvente</h4><p>Variación de un parámetro a lo largo del tiempo tras una nota.</p></article>
+            <article class="card"><h4>Polirritmia</h4><p>Superposición de ciclos que tienen longitudes diferentes.</p></article>
+            <article class="card"><h4>Cuantización</h4><p>Ajuste de las notas a los grados de la escala elegida.</p></article>
+            <article class="card"><h4>Web Audio</h4><p>Interfaz del navegador para generar y procesar sonido.</p></article>
+            <article class="card"><h4>AudioWorklet</h4><p>API para ejecutar procesamiento de audio personalizado en el navegador.</p></article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <strong>ÓRBITA · Berlin School Live Studio</strong><br>
+      Manual de usuario en español · Autoría de la aplicación: Miguel Ángel Layunta López.
+      Diseñado para lectura en pantalla e impresión a PDF.
+    </footer>
+  </div>
+</body>
+</html>
