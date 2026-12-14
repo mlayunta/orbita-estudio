@@ -1,43 +1,49 @@
 const CACHE = "orbita-studio-v9";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.svg"];
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
-  );
-  self.skipWaiting();
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (const u of ASSETS) {
+      try { await c.add(new Request(u, { cache: "reload" })); } catch (err) { /* falta algún archivo: no aborta */ }
+    }
+    self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", event => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+/* solo peticiones GET http/https del propio origen: nada de chrome-extension:// ni data: */
+function cacheable(req) {
+  if (!req || req.method !== "GET") return false;
+  try {
+    const u = new URL(req.url);
+    return (u.protocol === "http:" || u.protocol === "https:") && u.origin === self.location.origin;
+  } catch (e) { return false; }
+}
 
-  // Navegaciones: RED primero → siempre la última versión, y offline usa caché
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req).then(res => {
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (!cacheable(req)) return;                 /* la extensión queda fuera: adiós al error */
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.status === 200 && res.type === "basic") {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put("./index.html", copy));
-        return res;
-      }).catch(() => caches.match("./index.html").then(r => r || caches.match("./")))
-    );
-    return;
-  }
-
-  // Resto de recursos (icon.svg, manifest.json): CACHÉ primero, red de respaldo
-  event.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
       return res;
-    }).catch(() => caches.match("./")))
+    }).catch(async () => {                       /* sin conexión: usamos la copia guardada */
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const isNav = req.mode === "navigate" || req.destination === "document";
+      return isNav ? (await c.match("index.html")) || Response.error() : Response.error();
+    })
   );
 });

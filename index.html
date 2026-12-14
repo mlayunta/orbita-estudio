@@ -154,27 +154,27 @@ footer{display:flex;justify-content:space-between;gap:10px;margin-top:17px;color
   .author{max-width:155px;font-size:9px}.key{flex-basis:43px;height:118px}.key.black{flex-basis:28px;height:74px}
   .filter-mode-row{align-items:flex-start;flex-direction:column}
 }
-/* ==== PARCHE v9 · osciloscopio + teclado en tablet ==== */
+/* ==== PARCHE v9.1 · osciloscopio + teclado en tablet ==== */
 .scopewrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.scopewrap #scope{flex:1 1 300px;min-width:180px;height:70px;border:1px solid #2b362e;border-radius:10px;background:#0f1411;display:block}
+.scopewrap canvas{flex:1 1 300px;min-width:180px;height:70px;border:1px solid #2b362e;border-radius:10px;background:#0f1411;display:block}
 .meterbox{display:flex;align-items:center;gap:8px;flex:0 1 270px;min-width:200px}
 .mlabel{font:700 9px/1 system-ui;letter-spacing:.14em;color:#8fa596}
 .meter{position:relative;flex:1;height:11px;border:1px solid #3a4a3f;border-radius:6px;background:#151b17;overflow:hidden;min-width:90px}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7d5b,#63d5b0 72%,#e8c46a)}
 .meter em{position:absolute;top:0;left:0;width:2px;height:100%;background:#e8c46a;opacity:.85}
 .mstate{font-size:9px;color:#8fa596;white-space:nowrap}
-#keys{position:relative;height:118px;margin-top:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#keys .key{flex:none;min-width:0;margin:0}
-#keys .kbw,#keys .kbb{position:absolute;border:1px solid #2b362e;cursor:pointer;padding:0;font:600 8px/1 system-ui;color:#8fa596;-webkit-tap-highlight-color:transparent}
-#keys .kbw{top:0;height:100%;background:linear-gradient(#f4f7f2,#d9e3da);border-radius:0 0 6px 6px;box-shadow:inset 0 -6px 8px #0001}
-#keys .kbb{height:62%;z-index:2;background:linear-gradient(#243028,#141b16);border-radius:0 0 5px 5px}
-#keys .kbw.on{background:linear-gradient(#a8e6a1,#63d5b0);color:#0d1a13}
-#keys .kbb.on{background:#63d5b0;color:#0d1a13}
+.kb9{position:relative;height:118px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.kb9 .kbw,.kb9 .kbb{position:absolute;border:1px solid #2b362e;cursor:pointer;padding:0;font:600 8px/1 system-ui;color:#8fa596;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.kb9 .kbw{top:0;height:100%;background:linear-gradient(#f4f7f2,#d9e3da);border-radius:0 0 6px 6px;box-shadow:inset 0 -6px 8px #0001}
+.kb9 .kbb{height:62%;z-index:2;background:linear-gradient(#243028,#141b16);border-radius:0 0 5px 5px}
+.kb9 .kbw.on{background:linear-gradient(#a8e6a1,#63d5b0);color:#0d1a13}
+.kb9 .kbb.on{background:#63d5b0;color:#0d1a13}
 .octshift{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #344238;border-radius:12px;padding:7px 10px;background:#141a16;margin-top:8px;font-size:11px;color:#8fa596}
 .octshift b{color:#63d5b0;font-size:13px;min-width:20px;display:inline-block;text-align:center}
 .octshift small{flex:1 1 180px;font-size:9.5px}
-@media(max-width:1000px){#keys{height:98px}#keys .kbw{font-size:7px}}
-/* ==== FIN PARCHE v9 (CSS) ==== */
+@media(max-width:1000px){.kb9{height:98px}.kb9 .kbw{font-size:7px}}
+/* ==== FIN PARCHE v9.1 (CSS) ==== */
+
 
 </style>
 </head>
@@ -1445,128 +1445,155 @@ function wire(){
   });
 }
 
-/* ================= PARCHE v9 (pegar entero; no hace falta tocar nada más) ================= */
-  let keyOct=0;
-  const lim9=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const noteOn9=noteOn, noteOff9=noteOff, shifted9=new Map();
+/* ================= PARCHE v9.1 · teclado + osciloscopio (autodetectado, sin anular nada) ================= */
+(function(){
+  var keyOct=0, shifted=new Map(), noteOnRaw=null, noteOffRaw=null;
+  function lim(v,a,b){return Math.max(a,Math.min(b,v))}
+  function q(s){return document.querySelector(s)}
 
-  function setOct9(v){
-    keyOct=lim9(v,-2,2);
-    const t=$("#kbOctTxt");if(t)t.textContent=(keyOct>0?"+":"")+keyOct;
-  }
-  /* transporte de octava para las teclas del ordenador y el MIDI */
+  /* ---------- transporte de octava: se aplica envolviendo, si se puede ---------- */
   try{
-    noteOn=function(m){const t=lim9((m|0)+keyOct*12,0,127);shifted9.set(m|0,t);return noteOn9(t)};
-    noteOff=function(m){const k=m|0,t=shifted9.has(k)?shifted9.get(k):lim9(k+keyOct*12,0,127);shifted9.delete(k);return noteOff9(t)};
-  }catch(e){/* si tu archivo declaró noteOn con const, el transporte seguirá valiendo para el teclado táctil */}
+    noteOnRaw=noteOn; noteOffRaw=noteOff;
+    noteOn=function(m){var t=lim((m|0)+keyOct*12,0,127);shifted.set(m|0,t);return noteOnRaw(t)};
+    noteOff=function(m){var k=m|0,t=shifted.has(k)?shifted.get(k):lim(k+keyOct*12,0,127);shifted.delete(k);return noteOffRaw(t)};
+  }catch(e){noteOnRaw=noteOn;noteOffRaw=noteOff}   /* si no se puede, el transporte solo afecta al táctil */
 
-  /* ---- teclado nuevo: 29 teclas que caben en el ancho, sin barra de scroll ---- */
-  function buildKeyboard9(){
-    let host=$("#keys");if(!host||!host.parentNode)return;
-    if(!host.dataset.v2){
-      const fresh=host.cloneNode(false);          /* clon limpio: elimina los listeners viejos */
-      host.parentNode.replaceChild(fresh,host);
-      host=fresh;host.dataset.v2="2";
-      const track=new Map();
-      const keyAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest("[data-m]"):null};
-      const press=el=>{if(el.dataset.held)return;el.dataset.held="1";el.classList.add("on");noteOn9(lim9(+el.dataset.m+keyOct*12,0,127))};
-      const lift=el=>{if(!el.dataset.held)return;delete el.dataset.held;el.classList.remove("on");noteOff9(lim9(+el.dataset.m+keyOct*12,0,127))};
-      host.addEventListener("pointerdown",e=>{
-        const k=keyAt(e.clientX,e.clientY);if(!k)return;
+  function setOct(v){keyOct=lim(v,-2,2);var t=q("#kbOctTxt");if(t)t.textContent=(keyOct>0?"+":"")+keyOct}
+
+  /* ---------- localizar el teclado SIN depender del id ---------- */
+  function kbHost(){
+    var best=null,score=0;
+    document.querySelectorAll("div,section,footer").forEach(function(el){
+      var n=el.querySelectorAll(":scope > button, :scope > .key, :scope > [data-m]").length;
+      if(n>=8&&n>score){score=n;best=el}
+    });
+    if(best)return best;
+    return q("#keys")||q("#keyboard")||q(".keys")||null;
+  }
+
+  /* ---------- teclado nuevo, proporcionado al ancho ---------- */
+  function buildKB(){
+    var host=kbHost();
+    if(!host){console.warn("PARCHE v9.1: no encuentro el contenedor del teclado. Escribe kbDiag() en la consola.");return}
+    Array.prototype.forEach.call(host.querySelectorAll(":scope > button, :scope > .key, :scope > [data-m]"),function(e){e.remove()});
+    host.classList.add("kb9");
+    if(!host.dataset.v91){
+      host.dataset.v91="1";
+      var track=new Map();
+      function keyAt(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest("[data-m]"):null}
+      function press(el){if(el.dataset.held)return;el.dataset.held="1";el.classList.add("on");try{noteOnRaw(lim(+el.dataset.m+keyOct*12,0,127))}catch(e){}}
+      function lift(el){if(!el.dataset.held)return;delete el.dataset.held;el.classList.remove("on");try{noteOffRaw(lim(+el.dataset.m+keyOct*12,0,127))}catch(e){}}
+      host.addEventListener("pointerdown",function(e){
+        var k=keyAt(e.clientX,e.clientY);if(!k)return;
         e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch(_){}
         track.set(e.pointerId,k);press(k);
       });
-      host.addEventListener("pointermove",e=>{
-        const prev=track.get(e.pointerId);if(!prev)return;
+      host.addEventListener("pointermove",function(e){
+        var prev=track.get(e.pointerId);if(!prev)return;
         e.preventDefault();
-        const k=keyAt(e.clientX,e.clientY);
+        var k=keyAt(e.clientX,e.clientY);
         if(k===prev)return;
         lift(prev);
         if(k){track.set(e.pointerId,k);press(k)}else track.delete(e.pointerId);
       });
-      ["pointerup","pointercancel"].forEach(ev=>host.addEventListener(ev,e=>{
-        const prev=track.get(e.pointerId);if(prev)lift(prev);track.delete(e.pointerId);
-      }));
+      ["pointerup","pointercancel"].forEach(function(ev){host.addEventListener(ev,function(e){
+        var prev=track.get(e.pointerId);if(prev)lift(prev);track.delete(e.pointerId);
+      })});
     }
-    host.innerHTML="";
-    const NAMES=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
-    const whites=[],blacks=[];
-    for(let m=48;m<=76;m++){([1,3,6,8,10].indexOf(m%12)>=0&&m!==48)?blacks.push(m):whites.push(m)}
-    const w=100/whites.length;
-    whites.forEach((m,i)=>{
-      const k=document.createElement("button");k.type="button";k.className="kbw key";k.dataset.m=m;
+    var NAMES=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+    var whites=[],blacks=[],m;
+    for(m=48;m<=76;m++){(m%12===1||m%12===3||m%12===6||m%12===8||m%12===10)?blacks.push(m):whites.push(m)}
+    var w=100/whites.length;
+    whites.forEach(function(mm,i){
+      var k=document.createElement("button");k.type="button";k.className="kbw";k.dataset.m=mm;
       k.style.left=(i*w)+"%";k.style.width=w+"%";
-      k.textContent=(m%12===0)?NAMES[0]+(Math.floor(m/12)-1):"";
+      if(mm%12===0)k.textContent="Do"+(Math.floor(mm/12)-1);
       host.appendChild(k);
     });
-    blacks.forEach(m=>{
-      const i=whites.indexOf(m-1);if(i<0)return;
-      const k=document.createElement("button");k.type="button";k.className="kbb key";k.dataset.m=m;
+    blacks.forEach(function(mm){
+      var i=whites.indexOf(mm-1);if(i<0)return;
+      var k=document.createElement("button");k.type="button";k.className="kbb";k.dataset.m=mm;
       k.style.left=((i+1)*w-w*0.34)+"%";k.style.width=(w*0.68)+"%";
       host.appendChild(k);
     });
+    kbControls(host);
   }
 
-  /* ---- controles de octava (se crean solos, no hay que editar el HTML) ---- */
-  function kbControls9(){
-    const host=$("#keys");if(!host||!host.parentNode||$("#kbOct"))return;
-    const box=document.createElement("div");box.className="octshift";box.id="kbOct";
-    box.innerHTML='<button class="btn small" type="button" data-o="-1">◀</button><span>Octava <b id="kbOctTxt">0</b></span><button class="btn small" type="button" data-o="1">▶</button><small>Desplaza el registro del teclado sin barra de scroll. Afecta a las teclas táctiles, a las del ordenador y al MIDI.</small>';
+  /* ---------- botones de octava, creados por JS ---------- */
+  function kbControls(host){
+    if(q("#kbOct")||!host.parentNode)return;
+    var box=document.createElement("div");box.className="octshift";box.id="kbOct";
+    box.innerHTML='<button class="btn small" type="button" data-o="-1">◀</button><span>Octava <b id="kbOctTxt">0</b></span><button class="btn small" type="button" data-o="1">▶</button><small>Desplaza el registro sin necesidad de barra de scroll.</small>';
     host.parentNode.insertBefore(box,host.nextSibling);
-    box.addEventListener("click",e=>{
-      const b=e.target.closest("[data-o]");if(!b)return;
-      setOct9(keyOct+(+b.dataset.o));
+    box.addEventListener("click",function(e){
+      var b=e.target.closest("[data-o]");if(!b)return;
+      setOct(keyOct+(+b.dataset.o));
     });
   }
 
-  /* ---- fila del osciloscopio: siempre dibujada y con etiqueta de estado ---- */
-  function buildScopeRow9(){
-    const cv=$("#scope");if(!cv||$("#scopeState"))return;
-    const old=cv.parentNode;if(!old||!old.parentNode)return;
-    const row=document.createElement("div");row.className="scopewrap";
+  /* ---------- fila del osciloscopio ---------- */
+  function buildScopeRow(){
+    var cv=q("#scope");if(!cv||q("#scopeState"))return;
+    var old=cv.parentNode;if(!old||!old.parentNode)return;
+    var row=document.createElement("div");row.className="scopewrap";
     old.parentNode.insertBefore(row,old);
     row.appendChild(cv);
-    const mb=document.createElement("div");mb.className="meterbox";
+    var mb=document.createElement("div");mb.className="meterbox";
     mb.innerHTML='<span class="mlabel">NIVEL</span><div class="meter"><i id="meterFill"></i><em id="meterPeak"></em></div><span class="mstate" id="scopeState">sin señal · pulsa ▶ Iniciar</span>';
     row.appendChild(mb);
     if(!old.querySelector("button,select,input,canvas,svg,a,textarea"))old.style.display="none";
   }
 
-  /* ---- dibujo del osciloscopio y del medidor ---- */
-  let scopeBuf9=null,scopeRAF9=0,peak9=0;
-  function drawScope9(){
-    scopeRAF9=requestAnimationFrame(drawScope9);
-    const cv=$("#scope");if(!cv)return;
-    const g=cv.getContext("2d"),w=cv.width||700,h=cv.height||70;
-    const fill=$("#meterFill"),pk=$("#meterPeak"),st=$("#scopeState");
+  /* ---------- dibujo ---------- */
+  var buf=null,peak=0;
+  function paint(){
+    requestAnimationFrame(paint);
+    var cv=q("#scope");if(!cv)return;
+    var g=cv.getContext("2d"),w=cv.width||700,h=cv.height||70;
+    var fill=q("#meterFill"),pk=q("#meterPeak"),st=q("#scopeState");
     g.clearRect(0,0,w,h);
     g.strokeStyle="#26332b";g.lineWidth=1;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
-    const an=nodes&&nodes.analyser;
-    if(st)st.textContent=an?(playing?"señal activa":"audio listo · en pausa"):"sin señal · pulsa ▶ Iniciar";
+    var an=null;try{an=nodes&&nodes.analyser}catch(e){}
+    var pl=false;try{pl=playing}catch(e){}
+    if(st)st.textContent=an?(pl?"señal activa":"audio listo · en pausa"):"sin señal · pulsa ▶ Iniciar";
     if(!an){if(fill)fill.style.width="0%";return}
-    if(!scopeBuf9||scopeBuf9.length!==an.fftSize)scopeBuf9=new Uint8Array(an.fftSize);
-    an.getByteTimeDomainData(scopeBuf9);
-    let sum=0;
+    if(!buf||buf.length!==an.fftSize)buf=new Uint8Array(an.fftSize);
+    an.getByteTimeDomainData(buf);
+    var sum=0,i,v,x,y;
     g.strokeStyle="#63d5b0";g.lineWidth=1.7;g.beginPath();
-    for(let i=0;i<scopeBuf9.length;i++){
-      const v=(scopeBuf9[i]-128)/128;sum+=v*v;
-      const x=i/(scopeBuf9.length-1)*w,y=h/2-v*h*0.46;
+    for(i=0;i<buf.length;i++){
+      v=(buf[i]-128)/128;sum+=v*v;
+      x=i/(buf.length-1)*w;y=h/2-v*h*0.46;
       i?g.lineTo(x,y):g.moveTo(x,y);
     }
     g.stroke();
-    const rms=Math.sqrt(sum/scopeBuf9.length);
-    peak9=Math.max(peak9*0.94,rms);
+    var rms=Math.sqrt(sum/buf.length);
+    peak=Math.max(peak*0.94,rms);
     if(fill)fill.style.width=Math.min(100,Math.round(rms*260))+"%";
-    if(pk)pk.style.left=Math.min(98,Math.round(peak9*260))+"%";
+    if(pk)pk.style.left=Math.min(98,Math.round(peak*260))+"%";
   }
 
-  /* ---- anulo las versiones antiguas para que no trabajen dos veces ---- */
-  buildKeyboard=function(){};
-  drawScope=function(){};
+  /* ---------- arranca DESPUÉS de tu ARRANQUE, sin anular nada ---------- */
+  function boot(){
+    try{buildKB()}catch(e){console.warn("PARCHE v9.1 teclado:",e)}
+    try{buildScopeRow()}catch(e){console.warn("PARCHE v9.1 scope:",e)}
+    try{ if(typeof drawScope==="function"){drawScope=function(){};paint()} }catch(e){console.warn("PARCHE v9.1: deja el osciloscopio original")}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+  else requestAnimationFrame(boot);
 
-  /* ---- y arranco las nuevas ---- */
-  requestAnimationFrame(function(){buildKeyboard9();kbControls9();buildScopeRow9();drawScope9()});
-/* ================= FIN PARCHE v9 ================= */
+  /* ---------- diagnóstico, por si acaso ---------- */
+  window.kbDiag=function(){
+    var out=[];
+    document.querySelectorAll("div,section").forEach(function(el){
+      var n=el.querySelectorAll(":scope > button").length;
+      if(n>=4)out.push(el.tagName+"#"+el.id+" ."+String(el.className).slice(0,30)+" → "+n+" botones");
+    });
+    console.log(out.join("\n")||"ningún contenedor con botones hijos");
+    return out.length;
+  };
+})();
+/* ================= FIN PARCHE v9.1 ================= */
 
 /* ============ ARRANQUE ============ */
   initKnobs();buildBank();buildTracks();buildKit();buildChords();buildKeyboard();buildSlots();buildRecipes();wire();
